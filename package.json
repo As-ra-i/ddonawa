@@ -1,0 +1,13 @@
+{
+  "name": "ddonawa",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22.14" },
+  "scripts": {
+    "pack": "node scripts/pack.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/build.mjs --verify",
+    "start": "node scripts/start.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

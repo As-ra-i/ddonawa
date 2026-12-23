@@ -1,0 +1,33 @@
+{
+  "collected": "2026-12-23",
+  "dates": ["2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20"],
+  "kinds": [
+    ["places-cafes", "카페"],
+    ["services-beauty-hair", "미용실"],
+    ["services-beauty-nails", "네일샵"],
+    ["services-fitness-gyms", "헬스장"],
+    ["services-fitness-yoga", "필라테스"],
+    ["services-pets-vets", "동물병원"],
+    ["services-health-dental", "치과"],
+    ["services-events-florists", "꽃집"]
+  ],
+  "places": [
+    ["seoul-gangnam", "서울 강남"],
+    ["seoul-seongdong", "서울 성수"],
+    ["seoul-mapo", "서울 마포"],
+    ["seoul-songpa", "서울 송파"],
+    ["seoul-jongno", "서울 종로"],
+    ["seoul-yongsan", "서울 용산"],
+    ["seoul-yeongdeungpo", "서울 영등포"],
+    ["gg-bundang", "성남 분당"],
+    ["gg-suwon", "수원"],
+    ["incheon-songdo", "인천 송도"],
+    ["busan-haeundae", "부산 해운대"],
+    ["busan-seomyeon", "부산 서면"],
+    ["daegu", "대구"],
+    ["daejeon", "대전"],
+    ["gwangju", "광주"],
+    ["jeju", "제주"]
+  ],
+  "skip": ["services-pets-vets--seoul-seongdong", "services-beauty-nails--seoul-mapo", "services-pets-vets--seoul-jongno"]
+}
