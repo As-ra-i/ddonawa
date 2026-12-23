@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://as-ra-i.github.io/ddonawa/sitemap.xml
