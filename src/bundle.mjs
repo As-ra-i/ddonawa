@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Script, runInNewContext } from 'node:vm';
 import { check as must } from './api.mjs';
 import { readFileSync } from 'node:fs';
+import { context, PUBLIC } from './pages.mjs';
 import { pack } from './analysis.mjs';
 const read = (file) => readFileSync(new URL('../web/' + file, import.meta.url), 'utf8');
 export const digest = (value) => createHash('sha256').update(value).digest('hex');
@@ -19,7 +20,7 @@ function policy(scripts) {
     "default-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
-    "connect-src 'none'",
+    "connect-src 'self'",
     "object-src 'none'",
     'img-src data: blob:',
     'font-src data:',
@@ -57,7 +58,7 @@ export function insert({ template, css, scripts }) {
     'script_count'
   );
   must(
-    !/<(?:iframe|frame|embed|object|base)\b|<script\b[^>]*\bsrc\s*=|<link\b[^>]*href=['"](?!data:)/i.test(
+    !/<(?:iframe|frame|embed|object|base)\b|<script\b[^>]*\bsrc\s*=|<link\b[^>]*href=['"](?!data:|https:\/\/as-ra-i\.github\.io\/ddonawa\/)/i.test(
       page
     ),
     'resource'
@@ -118,7 +119,7 @@ export function facts(d) {
 
 export function build() {
   const d = pack();
-  const fill = facts(d);
+  const fill = { ...facts(d), ...context(d).fill };
   const template = read('index.html').replace(/\{\{(\w+)\}\}/g, (_, k) => {
     must(k in fill, 'fact ' + k);
     return fill[k];
@@ -127,8 +128,12 @@ export function build() {
     template,
     css: read('style.css'),
     scripts: {
-      'data.js': 'const D=' + serialize({ ...d, average: fill.AGAIN }) + ';',
+      'data.js':
+        'const PUBLIC=' + serialize(PUBLIC) + ';const D=' + serialize({ ...d, average: fill.AGAIN }) + ';',
       'again.js': read('again.js'),
+      'week.js': read('week.js'),
+      'book.js': read('book.js'),
+      'draw.js': read('draw.js'),
       'app.js': read('app.js'),
     },
   });

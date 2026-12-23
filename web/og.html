@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>또나와 공유 그림</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { display: flex; flex-direction: column; padding: 64px 72px 60px; background: #fff; color: #1d1d1f; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.03em; word-break: keep-all; overflow-wrap: anywhere; }
+.logo { display: flex; align-items: center; gap: 16px; font-size: 38px; font-weight: 700; line-height: 1; }
+.logo svg { width: 76px; height: 34px; fill: #0066cc; stroke: #0066cc; stroke-width: 5; }
+.logo circle { stroke: none; }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+h1, .sub { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+h1 { padding-bottom: .06em; font-size: 104px; font-weight: 700; line-height: 1.14; letter-spacing: -0.05em; text-wrap: balance; }
+.sub { margin-top: 20px; color: #5e5e63; font-size: 36px; line-height: 1.38; }
+.foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding-top: 28px; border-top: 2px solid #d2d2d7; font-size: 30px; line-height: 1.2; }
+.foot p:first-child { font-weight: 600; }
+.foot p:last-child { flex: none; color: #5e5e63; }
+</style>
+</head>
+<body>
+<p class="logo"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M10 10h24"/><circle cx="10" cy="10" r="9"/><circle cx="34" cy="10" r="9"/></svg>또나와</p>
+<main>
+  <h1 id="title">{{TITLE}}</h1>
+  <p class="sub">{{SUB}}</p>
+</main>
+<div class="foot"><p>AI 답에 이번 주에도 또 나왔을까요?</p><p>{{DATE}}</p></div>
+<script>
+// 두 줄 안에 들어올 때까지 제목을 줄인다
+{
+const t = document.getElementById('title');
+t.style.webkitLineClamp = 'none';
+for (let s = 104; s > 48 && t.offsetHeight > s * 1.14 * 2 + s * 0.2; ) t.style.fontSize = (s -= 4) + 'px';
+t.style.webkitLineClamp = '';
+}
+</script>
+</body>
+</html>

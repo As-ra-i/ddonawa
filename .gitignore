@@ -1,3 +1,9 @@
 data/weeks/
 qa/
 node_modules/
+data/cache/
+*.part
+.site-cache/
+dist/
+.DS_Store
+.env*

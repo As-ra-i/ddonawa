@@ -1,13 +1,22 @@
 {
   "name": "ddonawa",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "engines": { "node": ">=22.14" },
+  "engines": {
+    "node": ">=22.14"
+  },
   "scripts": {
     "pack": "node scripts/pack.mjs",
     "build": "node scripts/build.mjs",
     "verify": "node scripts/build.mjs --verify",
     "start": "node scripts/start.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "site": "node scripts/site.mjs",
+    "images": "node scripts/images.mjs",
+    "latest": "node scripts/refresh.mjs --check",
+    "refresh": "node scripts/refresh.mjs --apply",
+    "reproduce": "node scripts/refresh.mjs --reproduce",
+    "check:site": "node scripts/check-site.mjs",
+    "test:browser": "node scripts/browser.mjs"
   }
 }

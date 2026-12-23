@@ -1,4 +1,4 @@
-// The browser receives a small, fixed publication. Only this Node module can call GenRank.
+// GenRank 요청은 이 모듈에서만 한다. 브라우저는 발행된 축약본만 받는다.
 export function check(ok, code = 'invalid') {
   if (!ok) throw new Error(code);
 }
@@ -142,8 +142,7 @@ export function reduceEdition(reply, { slug, q, week }) {
     a: [...ordered].map(([id, m]) => byModel.get(id) ?? { m, s: 'missing', e: [], d: [] }),
   });
 }
-export async function measure(spec, token, request = fetch) {
-  const url = endpoint(spec.slug, spec.week);
+async function get(url, token, request) {
   check(typeof token === 'string' && /^grk_[A-Za-z0-9_-]{20,180}$/.test(token), 'format');
   const res = await request(url, {
     method: 'GET',
@@ -164,7 +163,20 @@ export async function measure(spec, token, request = fetch) {
   }
   const raw = Buffer.concat(chunks).toString('utf8');
   check(!raw.includes(token), 'unsafe');
-  const row = reduceEdition(JSON.parse(raw), spec);
+  return JSON.parse(raw);
+}
+export async function editions(token, request = fetch) {
+  const url = new URL('https://www.genrank.com/api/v2/runs?language=ko&scope=regional&weeks=8');
+  const body = await get(url, token, request);
+  check(Array.isArray(body.runs), 'runs');
+  const weeks = body.runs
+    .filter((r) => r.scope === 'regional' && r.language === 'ko' && r.status === 'completed')
+    .map((r) => r.week_start);
+  check(weeks.length > 0 && weeks.every(sunday), 'runs');
+  return [...new Set(weeks)].sort();
+}
+export async function measure(spec, token, request = fetch) {
+  const row = reduceEdition(await get(endpoint(spec.slug, spec.week), token, request), spec);
   check(!JSON.stringify(row).includes(token), 'unsafe');
   return row;
 }

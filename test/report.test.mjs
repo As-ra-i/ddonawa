@@ -9,7 +9,16 @@ const url = (p) => new URL('../' + p, import.meta.url);
 const Again = runInNewContext(readFileSync(url('web/again.js'), 'utf8') + ';Again');
 const d = pack();
 // 원자료는 공개 저장소에 없으므로 있을 때만 대조한다
-const raw = existsSync(url('data/weeks')) && saved();
+// 증분 갱신을 마친 뒤에도 예전 4주 대조용 파일은 보관할 수 있다.
+// 일부 주만 다르거나 파일이 손상되었을 때는 건너뛰지 않고 아래 대조에서 실패한다.
+const backup = existsSync(url('data/weeks')) && saved();
+const previous =
+  backup &&
+  backup.questions.every(
+    (q) => q.weeks.length === 4 && q.weeks.every((w, i) => w.w === backup.questions[0].weeks[i].w)
+  ) &&
+  backup.questions[0].weeks.at(-1).w < d.dates.at(-1);
+const raw = previous ? null : backup;
 
 test('공개 자료는 계획한 지역과 업종을 빠짐없이 담는다', () => {
   const plan = JSON.parse(readFileSync(url('data/plan.json')));
@@ -18,7 +27,10 @@ test('공개 자료는 계획한 지역과 업종을 빠짐없이 담는다', ()
   assert.equal(d.models.length, 6);
   for (const q of d.questions) {
     assert.ok(q.c.length === 4 && q.c.every((w) => w.length === 6), q.q);
-    assert.ok(q.c.flat().every((c) => c === 0 || (c[0].length && c[0].every((n) => q.n[n]))), q.q);
+    assert.ok(
+      q.c.flat().every((c) => c === 0 || (c[0].length && c[0].every((n) => q.n[n]))),
+      q.q
+    );
   }
 });
 test('줄인 자료를 펴면 원자료의 이름과 출처가 그대로다', { skip: !raw }, () => {
@@ -32,7 +44,10 @@ test('줄인 자료를 펴면 원자료의 이름과 출처가 그대로다', { 
         const known = o.s === 'ok' && o.e.length > 0;
         assert.equal(a.s === 'ok', known);
         if (!known) continue;
-        assert.deepEqual(a.e.map(([n]) => n), [...new Set(o.e.map(([n]) => n))]);
+        assert.deepEqual(
+          a.e.map(([n]) => n),
+          [...new Set(o.e.map(([n]) => n))]
+        );
         assert.deepEqual(a.d, o.d);
       }
     });
@@ -72,14 +87,19 @@ test('빠진 주, 겹친 AI, 원문이 섞인 자료는 거절한다', { skip: !
   assert.throws(() => verify(e));
   assert.ok(totals(raw).withNames <= totals(raw).answers);
 });
-test('화면은 한 파일이고, 밖으로 요청하지 않고, 다시 만들어도 같다', () => {
+test('첫 화면은 한 파일이며 같은 사이트의 판 정보만 확인하고 다시 만들어도 같다', () => {
   const b = build();
   assert.equal(b.html, build().html);
-  assert.match(b.csp, /connect-src 'none'/);
+  assert.match(b.csp, /connect-src 'self'/);
   assert.match(b.csp, /script-src 'sha256-/);
   assert.doesNotMatch(
     b.html,
-    /fetch\s*\(|XMLHttpRequest|<script\s+src|response_text|Authorization:\s*Bearer|(?:session|local)Storage|\{\{/
+    /XMLHttpRequest|<script\s+src|response_text|Authorization:\s*Bearer|sessionStorage|\{\{/
+  );
+  assert.equal(b.html.match(/fetch\s*\(/g).length, 1);
+  assert.ok(
+    b.html.includes("new URL('edition.json', webRoot)") ||
+      b.html.includes("new URL('edition.json',webRoot)")
   );
   assert.match(b.html, /출처: <a[^>]*>GenRank.com/);
   assert.ok(b.html.includes(facts(d).COLLECTED + ' 수집'));

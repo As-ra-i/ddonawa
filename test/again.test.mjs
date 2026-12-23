@@ -33,7 +33,12 @@ test('나온 횟수를 원자료에서 따로 세어도 같다', () => {
 });
 test('바로 다음 주에 나온 것만 또 나온 것으로 센다', () => {
   assert.deepEqual(plain(Again.count([row('hit', 'miss', 'hit', 'hit')])), {
-    asked: 4, hits: 3, chances: 2, again: 1, everyWeek: 0, models: 1,
+    asked: 4,
+    hits: 3,
+    chances: 2,
+    again: 1,
+    everyWeek: 0,
+    models: 1,
   });
   assert.equal(Again.count([row('hit', 'hit', 'hit', 'hit')]).again, 3);
 });
@@ -45,7 +50,17 @@ test('한 답에 표기가 둘이어도 한 번만 센다', () => {
   const q = {
     weeks: [1, 2, 3, 4].map(() => ({
       models: ['x'],
-      a: [{ m: 'x', s: 'ok', e: [['크몽', 1], ['크몽 엔터프라이즈', 2]], d: ['a.com', 'a.com'] }],
+      a: [
+        {
+          m: 'x',
+          s: 'ok',
+          e: [
+            ['크몽', 1],
+            ['크몽 엔터프라이즈', 2],
+          ],
+          d: ['a.com', 'a.com'],
+        },
+      ],
     })),
   };
   assert.equal(Again.count(Again.board(q, ['크몽', '크몽 엔터프라이즈'])).hits, 4);
@@ -60,7 +75,20 @@ test('영문 병기는 같은 이름, 지점은 다른 이름으로 본다', () 
   assert.notEqual(Again.key('Cafe A (성수점)'), Again.key('Cafe B (성수점)'));
   assert.notEqual(Again.key('준오헤어 마포공덕점'), Again.key('준오헤어'));
   const q = {
-    weeks: [1, 2, 3, 4].map(() => ({ models: ['x'], a: [{ m: 'x', s: 'ok', e: [['크몽', 1], ['크몽 엔터프라이즈', 2]], d: [] }] })),
+    weeks: [1, 2, 3, 4].map(() => ({
+      models: ['x'],
+      a: [
+        {
+          m: 'x',
+          s: 'ok',
+          e: [
+            ['크몽', 1],
+            ['크몽 엔터프라이즈', 2],
+          ],
+          d: [],
+        },
+      ],
+    })),
   };
   const r = Again.find(q, '크몽');
   assert.equal(r.exact.label, '크몽');

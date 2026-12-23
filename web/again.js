@@ -9,7 +9,9 @@ const Again = (() => {
   const hangul = /[가-힣]/;
   function key(s) {
     const t = s.normalize('NFKC');
-    const outside = t.replace(/\(([^()]*)\)/g, (all, inner) => (/\p{L}/u.test(inner) && !hangul.test(inner) ? ' ' : all));
+    const outside = t.replace(/\(([^()]*)\)/g, (all, inner) =>
+      /\p{L}/u.test(inner) && !hangul.test(inner) ? ' ' : all
+    );
     if (hangul.test(outside.replace(/\([^()]*\)/g, ''))) return norm(outside) || norm(t);
     const inner = t.match(/\(([^()]*[가-힣][^()]*)\)\s*$/);
     // 괄호 속이 지점이나 동네면 이름이 아니다
@@ -28,14 +30,18 @@ const Again = (() => {
         models: d.models,
         a: row.map((cell, j) =>
           cell
-            ? { m: d.models[j], s: 'ok', e: cell[0].map((x) => [n[x]]), d: cell[1].map((x) => d.domains[x]) }
+            ? {
+                m: d.models[j],
+                s: 'ok',
+                e: cell[0].map((x) => [n[x]]),
+                d: cell[1].map((x) => d.domains[x]),
+              }
             : { m: d.models[j], s: 'none', e: [], d: [] }
         ),
       })),
     }));
   }
-  const steadyModels = (q) =>
-    q.weeks[0].models.filter((m) => q.weeks.every((w) => w.models.includes(m)));
+  const steadyModels = (q) => q.weeks[0].models.filter((m) => q.weeks.every((w) => w.models.includes(m)));
 
   // 칸: hit 나옴, miss 안 나옴, none 셀 수 없음
   function board(q, names) {
@@ -88,20 +94,28 @@ const Again = (() => {
     });
   }
   const top = (q, n) =>
-    [...groups(q)]
-      .sort((a, b) => b.hits - a.hits || a.label.localeCompare(b.label, 'ko'))
-      .slice(0, n);
+    [...groups(q)].sort((a, b) => b.hits - a.hits || a.label.localeCompare(b.label, 'ko')).slice(0, n);
   // aliases: 사람이 확인한 같은 곳의 다른 표기 묶음. 자동으로 합치지 않고 후보로만 보여 준다
   function find(q, input, aliases = []) {
     const k = key(input);
     if (!k) return { exact: null, similar: [] };
-    const known = new Set(aliases.map((s) => s.map(key)).filter((s) => s.includes(k)).flat());
+    const known = new Set(
+      aliases
+        .map((s) => s.map(key))
+        .filter((s) => s.includes(k))
+        .flat()
+    );
     const all = groups(q);
     const exact = all.find((g) => g.key === k) || null;
     const similar =
       k.length < 2
         ? []
-        : all.filter((g) => g !== exact && g.key.length > 1 && (known.has(g.key) || g.key.includes(k) || k.includes(g.key)));
+        : all.filter(
+            (g) =>
+              g !== exact &&
+              g.key.length > 1 &&
+              (known.has(g.key) || g.key.includes(k) || k.includes(g.key))
+          );
     return { exact, similar: similar.sort((a, b) => b.hits - a.hits).slice(0, 6) };
   }
   // 이름이 나온 답이 함께 참고한 사이트. 모바일 주소는 합치고, 답 하나에 한 번씩 센다

@@ -72,7 +72,11 @@ export function compute(data = saved()) {
     return { p: q.place, k: q.kind, q: q.q, n: names, c: cells };
   });
   const versions = plan.dates.map((_, i) => questions[0].weeks[i].v);
-  for (const q of questions) check(q.weeks.every((w, i) => w.v === versions[i]), 'version ' + q.slug);
+  for (const q of questions)
+    check(
+      q.weeks.every((w, i) => w.v === versions[i]),
+      'version ' + q.slug
+    );
   return {
     collected: plan.collected,
     dates: plan.dates,

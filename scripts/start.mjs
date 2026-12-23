@@ -2,7 +2,7 @@ import { preview } from '../src/server.mjs';
 import { build } from '../src/bundle.mjs';
 
 try {
-  const server = preview(build());
+  const server = preview(build(), { useDist: process.argv.includes('--dist') });
   server.on('error', () => {
     console.error('로컬 미리보기를 열 수 없어요. index.html을 브라우저에서 열어 주세요.');
     process.exitCode = 1;
